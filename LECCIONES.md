@@ -128,8 +128,8 @@ otro equipo el hook apunta a un binario inexistente.
 
 ## 7. Consulta en el idioma del código
 
-Si los símbolos están en español (`sesionActual`, `supabaseServidor`, `cotizar`),
-una pregunta en inglés devuelve `No matching nodes found`. No es que el grafo esté
+Si los símbolos están en español (`obtenerUsuario`, `calcularTotal`), una pregunta
+en inglés devuelve `No matching nodes found`. No es que el grafo esté
 mal: la búsqueda parte de coincidencias con los nombres de los nodos.
 
 ---
