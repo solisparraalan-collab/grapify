@@ -1,0 +1,10 @@
+# La documentacion del propio graphify no es parte del proyecto
+.claude/skills/
+# Salida generada: grafo, visualizacion, cache y wiki.
+# La wiki se versiona (ver .gitignore), asi que hay que excluirla
+# explicitamente o graphify se indexa a si mismo.
+graphify-out/
+graphify-out/**
+graphify-out/wiki/
+graphify-out/wiki/**
+graphify-out/GRAPH_REPORT.md
