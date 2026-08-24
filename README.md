@@ -1,45 +1,85 @@
 # grapify — kit de integración de graphify
 
-Configuración reutilizable para instalar [graphify](https://pypi.org/project/graphifyy/)
-como **gestor de documentación** en cualquier proyecto, sin tener que redescubrir
-cada vez qué falla.
+Sigue el flujo oficial de [Graphify-Labs/graphify](https://github.com/Graphify-Labs/graphify)
+y le añade lo que su README no cubre pero aparece al instalarlo de verdad.
 
-No es un fork de graphify: es el pegamento (reglas, hooks, comando `/docs`,
-plantillas de configuración) más las lecciones aprendidas instalándolo de verdad.
+No es un fork: es el pegamento (plantillas, instalador, comando `/docs`) más las
+lecciones de haberlo integrado en un proyecto real.
 
-## Instalación en un proyecto nuevo
+## Instalación — el flujo oficial
+
+Tal y como lo documenta el README de graphify:
 
 ```bash
-uv tool install "graphifyy[sql,gemini,mcp]"    # o: pipx install "graphifyy[sql,gemini,mcp]"
-graphify install --project
-graphify hook install
-graphify update .
+pip install graphifyy && graphify install
 ```
 
-Los tres extras importan:
+Y luego, dentro de Claude Code, en el directorio del proyecto:
 
-| Extra | Sin él |
+```
+/graphify .
+```
+
+Eso es todo lo que hace falta para tener un grafo. El resto de este repositorio
+es para lo que viene después.
+
+> **Windows.** Si `graphify` no se reconoce, añade la carpeta Scripts de Python al
+> PATH (`%APPDATA%\Python\Python3xx\Scripts`) o usa `pipx install graphifyy`, que
+> lo resuelve solo.
+> **macOS.** Si `pip install` falla con `externally-managed-environment`, usa
+> `pipx install graphifyy`.
+
+## Comandos del skill
+
+Los que trae graphify, para tenerlos a mano:
+
+```
+/graphify .                  # construir el grafo del directorio actual
+/graphify . --update         # re-extraer solo lo que cambio
+/graphify . --wiki           # wiki navegable: index.md + un articulo por comunidad
+/graphify . --watch          # sincronizar el grafo segun cambian los archivos
+/graphify . --mode deep      # extraccion agresiva de aristas INFERRED
+/graphify query "<pregunta>"
+/graphify path "A" "B"
+/graphify explain "<concepto>"
+
+graphify hook install        # hook post-commit: reconstruye el grafo en cada commit
+```
+
+## Lo que este kit añade
+
+El README oficial no menciona nada de esto, y las cuatro cosas dan problemas reales:
+
+| Añadido | Por qué |
 |---|---|
-| `sql` | Los `.sql` no aportan nada al grafo (`tree_sitter_sql not installed`) |
-| `gemini` | No hay backend para extracción semántica ni nombrado de comunidades |
-| `mcp` | El servidor falla con `ModuleNotFoundError: No module named 'mcp'` |
+| `pip install "graphifyy[sql,gemini,mcp]"` | Sin `[sql]` los `.sql` no entran al grafo; sin `[mcp]` el servidor MCP **instala bien pero falla al ejecutarse**; `[gemini]` habilita el backend rápido |
+| `plantillas/.graphifyignore` | Sin él graphify **se indexa a sí mismo**: `graph.html` metió ~400 nodos basura en un proyecto medido |
+| `--token-budget 8000` | Con el valor por defecto el modelo **omite archivos en silencio**: 38 de 51 documentos en una corrida |
+| `plantillas/.mcp.json` | Registra el grafo como servidor MCP del proyecto, para consultarlo desde Claude Code sin salir al CLI |
 
-Luego copia las plantillas de `plantillas/` al proyecto y el comando de
-`claude/commands/` a su `.claude/commands/`. Ver [INSTALACION.md](INSTALACION.md).
+Todo está en **[LECCIONES.md](LECCIONES.md)** con síntoma, causa y arreglo.
 
-## Qué hay aquí
+## Contenido
 
 | Ruta | Qué es |
 |---|---|
-| `claude/CLAUDE.md` | Setup **global** de Claude (`~/.claude/CLAUDE.md`): graphify como gestor de documentación por defecto en todos los proyectos |
-| `claude/commands/docs.md` | Comando `/docs`: reindexa, verifica omisiones, renombra comunidades y regenera la wiki |
-| `plantillas/.graphifyignore` | Evita que graphify se indexe a sí mismo |
-| `plantillas/.mcp.json` | Registra el servidor MCP del grafo |
-| `plantillas/settings.json` | Hooks `PreToolUse` que consultan el grafo antes de leer en crudo |
-| `plantillas/CLAUDE.md` | Sección de proyecto: orden de consulta y mantenimiento |
-| `LECCIONES.md` | Los errores reales y cómo se arreglan |
+| `instalar.sh` / `instalar.ps1` | Instalador de un comando: aplica el flujo oficial más los cuatro añadidos y **verifica** el resultado |
+| `INSTALACION.md` | Paso a paso manual, por si prefieres no usar el script |
+| `LECCIONES.md` | Los 8 problemas reales encontrados, con su arreglo |
+| `claude/CLAUDE.md` | Setup global (`~/.claude/CLAUDE.md`): graphify como gestor de documentación por defecto |
+| `claude/commands/docs.md` | Comando `/docs`: reindexa, verifica omisiones y regenera la wiki |
+| `plantillas/` | `.graphifyignore`, `.mcp.json`, `settings.json` y la sección de `CLAUDE.md` |
 
-## Lo importante en una línea
+## Uso del instalador
 
-**graphify no necesita API key.** Sin `GEMINI_API_KEY` el propio agente hace la
-extracción semántica. La clave solo lo hace más rápido y sin gastar contexto.
+```bash
+./instalar.sh /ruta/al/proyecto            # Linux, macOS
+```
+
+```powershell
+.\instalar.ps1 C:\ruta\al\proyecto         # Windows
+```
+
+Con `GEMINI_API_KEY` en el entorno indexa también documentos e imágenes sin gastar
+contexto de la sesión. **Sin ella funciona igual**: graphify no necesita API key —
+el propio agente hace la extracción semántica cuando corres `/graphify .`.

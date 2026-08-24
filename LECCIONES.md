@@ -1,5 +1,8 @@
 # Lecciones instalando graphify
 
+> Nada de esto está en el [README oficial](https://github.com/Graphify-Labs/graphify).
+> Por eso existe este archivo.
+
 Errores reales encontrados integrándolo en un proyecto de verdad, con el síntoma,
 la causa y el arreglo. Todos costaron tiempo la primera vez.
 
@@ -14,7 +17,23 @@ símbolos que no reconoces.
 excluido, el extractor AST lo trata como código fuente. En un proyecto medido esto
 metió **~400 nodos basura**: el grafo pasaba de 1359 nodos inflados a ~1060 reales.
 
-**Arreglo.** `.graphifyignore` con `graphify-out/` y `.claude/skills/`.
+**Arreglo.** `.graphifyignore`. Y tiene que ser más amplio de lo que parece: no
+basta con `.claude/skills/`. Medido en un proyecto de prueba de 4 archivos, con
+solo esa regla el grafo salía con **4 comunidades, de las cuales 2 eran sobre
+graphify** (`Graphify_Project`, `Graphify_Project_Tools`). Las fuentes del ruido:
+
+| Ruta | Por qué ensucia |
+|---|---|
+| `.claude/` completo | El skill, el comando `/docs` y `.claude/CLAUDE.md` hablan de graphify |
+| `.mcp.json` | Configuración pura; aportaba 3 nodos |
+| `CLAUDE.md` de la raíz | `graphify install --project` escribe ahí su propia sección. Recién instalado ese archivo es 100% texto sobre graphify |
+| `graphify-out/` | `graph.html` y la caché |
+
+Con las cuatro excluidas, el mismo proyecto pasó a **3 comunidades, todas suyas**:
+`Order and User Management`, `IVA 16%`, `esquema.sql`.
+
+Si tu `CLAUDE.md` lleva reglas de negocio que sí quieres en el grafo, quita esa
+línea del `.graphifyignore` y asume el ruido de la sección de graphify.
 
 **Y hay una segunda vía, más sutil.** Si versionas la wiki, tu `.gitignore` lleva
 una negación:

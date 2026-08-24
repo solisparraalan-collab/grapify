@@ -1,8 +1,20 @@
-# La documentacion del propio graphify no es parte del proyecto
-.claude/skills/
+# Configuracion del agente, no contenido del proyecto.
+# Debe ser .claude/ COMPLETO: el skill, el comando /docs y el CLAUDE.md de
+# .claude/ hablan de graphify, no de tu codigo, y ensucian el grafo.
+.claude/
+.mcp.json
+
+# `graphify install --project` escribe su propia seccion en el CLAUDE.md de la
+# raiz. Recien instalado ese archivo es 100% texto sobre graphify y genera
+# comunidades enteras sobre la herramienta en vez de sobre tu proyecto.
+# Si tu CLAUDE.md lleva reglas de negocio que SI quieres en el grafo,
+# borra la linea siguiente.
+CLAUDE.md
+
 # Salida generada: grafo, visualizacion, cache y wiki.
 # La wiki se versiona (ver .gitignore), asi que hay que excluirla
-# explicitamente o graphify se indexa a si mismo.
+# explicitamente o graphify se indexa a si mismo: la negacion de .gitignore
+# le gana a los patrones genericos.
 graphify-out/
 graphify-out/**
 graphify-out/wiki/
