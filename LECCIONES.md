@@ -166,3 +166,41 @@ comunidades. Las nuevas no tienen etiqueta guardada y caen al nombre de su hub.
 ```bash
 GEMINI_API_KEY=… graphify label . --backend gemini && graphify export wiki
 ```
+
+---
+
+## 9. En Windows el muro es Python, no graphify
+
+**Síntoma.** Antes siquiera de instalar graphify:
+
+```
+pip : El término 'pip' no se reconoce como nombre de un cmdlet...
+py  : El término 'py' no se reconoce como nombre de un cmdlet...
+```
+
+**Causa.** Windows no trae Python. El README oficial de graphify empieza por
+`pip install graphifyy` dando por hecho que existe. En macOS y Linux casi siempre
+sí; en Windows casi nunca.
+
+Que fallen **los dos**, `pip` y `py`, es el diagnóstico: si solo fallara `pip`,
+Python estaría instalado y sería un problema de PATH.
+
+**Arreglo.**
+
+```powershell
+winget install --id Python.Python.3.13 -e
+# cerrar y reabrir PowerShell
+python -m pip install --user pipx
+python -m pipx ensurepath
+# cerrar y reabrir PowerShell
+pipx install "graphifyy[sql,gemini,mcp]"
+```
+
+Tres reinicios de terminal porque cada paso escribe en el PATH y PowerShell solo lo
+lee al arrancar.
+
+**Por qué `pipx` y no `pip`.** Con `pip install --user`, `graphify.exe` acaba en
+`%APPDATA%\Python\Python3xx\Scripts`, que no está en el PATH por defecto: te
+topas con el mismo error, ahora con `graphify`. `pipx ensurepath` lo arregla. Es el
+mismo muro dos veces, y el README oficial solo avisa del segundo.
+

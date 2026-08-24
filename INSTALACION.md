@@ -3,6 +3,39 @@
 El camino corto es `./instalar.sh /ruta/al/proyecto` (o `.\instalar.ps1` en Windows).
 Esto es lo que hace ese script, por si prefieres hacerlo a mano o entender qué toca.
 
+## 0. Python (Windows)
+
+`graphify` es un paquete de Python. En Windows **Python no viene instalado**, y sin
+él `pip` y `py` no existen. Compruébalo:
+
+```powershell
+python --version
+```
+
+Si no responde (o se abre la Microsoft Store, que es lo que hace Windows cuando
+`python` no existe):
+
+```powershell
+winget install --id Python.Python.3.13 -e
+```
+
+**Cierra PowerShell y ábrelo de nuevo** — el instalador escribe en el PATH y la
+ventana abierta no lo ve.
+
+Luego instala `pipx`, que evita el segundo muro (que `graphify.exe` acabe en una
+carpeta fuera del PATH):
+
+```powershell
+python -m pip install --user pipx
+python -m pipx ensurepath
+```
+
+**Cierra y abre PowerShell otra vez.** Ahora ya puedes seguir con el paso 1 usando
+`pipx install` en lugar de `pip install`.
+
+Alternativa en un solo reinicio: [uv](https://docs.astral.sh/uv/), que se descarga
+su propio Python. En macOS y Linux `pip` ya existe y este paso sobra.
+
 ## 1. El paquete
 
 El README oficial recomienda:

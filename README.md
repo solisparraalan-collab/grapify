@@ -14,6 +14,10 @@ Tal y como lo documenta el README de graphify:
 pip install graphifyy && graphify install
 ```
 
+> **Windows: instala Python primero.** No viene con el sistema, así que `pip` y `py`
+> no existen y el comando de arriba falla antes de empezar. Ver el
+> [paso 0 de INSTALACION.md](INSTALACION.md#0-python-windows).
+
 Y luego, dentro de Claude Code, en el directorio del proyecto:
 
 ```
