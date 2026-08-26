@@ -1,5 +1,5 @@
 <#
-  respaldar-proyectos.ps1 — respalda proyectos locales en repos privados de GitHub.
+  respaldar-proyectos.ps1 - respalda proyectos locales en repos privados de GitHub.
 
   Por defecto SOLO ESCANEA. No toca nada, no sube nada. Revisa el informe y,
   si esta limpio, vuelve a correrlo con -Subir.
@@ -62,14 +62,14 @@ foreach ($nombre in $Proyectos) {
   Write-Host "=== $nombre ===" -ForegroundColor Cyan
 
   if (-not (Test-Path $ruta)) {
-    Write-Host "  no existe en $ruta — saltado" -ForegroundColor DarkGray
+    Write-Host "  no existe en $ruta - saltado" -ForegroundColor DarkGray
     $informe += [pscustomobject]@{ Proyecto=$nombre; Estado='NO EXISTE'; Hallazgos=0; Archivos=0 }
     continue
   }
 
   # --- inventario, saltando carpetas pesadas ---
   $archivos = Get-ChildItem $ruta -Recurse -File -Force -ErrorAction SilentlyContinue |
-    Where-Object { $p = $_.FullName; -not ($excluir | Where-Object { $p -like "*\$_\*" }) }
+    Where-Object { $p = $_.FullName; -not ($excluir | Where-Object { $p -like "*\$_\*" -or $p -like "*/$_/*" }) }
 
   Write-Host ("  archivos revisables: {0}" -f $archivos.Count)
 
@@ -139,7 +139,9 @@ foreach ($nombre in $Proyectos) {
 
 Write-Host ""
 Write-Host "===== RESUMEN =====" -ForegroundColor Cyan
-$informe | Format-Table -AutoSize
+"{0,-18} {1,-10} {2,10} {3,10}" -f 'PROYECTO','ESTADO','HALLAZGOS','ARCHIVOS'
+"{0,-18} {1,-10} {2,10} {3,10}" -f '------------------','----------','---------','--------'
+foreach ($f in $informe) { "{0,-18} {1,-10} {2,10} {3,10}" -f $f.Proyecto,$f.Estado,$f.Hallazgos,$f.Archivos }
 if (-not $Subir) {
   Write-Host "Esto fue solo un escaneo. Si todo sale LIMPIO, corre:  .\respaldar-proyectos.ps1 -Subir" -ForegroundColor Cyan
 }
