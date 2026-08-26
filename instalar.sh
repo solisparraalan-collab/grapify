@@ -20,14 +20,26 @@ if ! command -v graphify >/dev/null 2>&1; then
   exit 1
 fi
 
-echo "==> Instalando skill y hooks de Claude en $DESTINO"
-( cd "$DESTINO" && graphify install --project >/dev/null && graphify hook install >/dev/null )
+echo "==> Instalando skill de Claude en $DESTINO"
+( cd "$DESTINO" && graphify install --project >/dev/null )
+if [ -d "$DESTINO/.git" ]; then
+  ( cd "$DESTINO" && graphify hook install >/dev/null ) && echo "    hooks de git instalados"
+else
+  echo "    AVISO: no es un repositorio git, se omiten los hooks post-commit."
+  echo "    El grafo NO se reconstruira solo. Para activarlo: git init && graphify hook install"
+fi
 
 echo "==> Copiando plantillas"
-cp "$KIT/plantillas/.graphifyignore" "$DESTINO/.graphifyignore"
-cp "$KIT/plantillas/.mcp.json"       "$DESTINO/.mcp.json"
+BASE_URL="https://raw.githubusercontent.com/solisparraalan-collab/grapify/main"
 mkdir -p "$DESTINO/.claude/commands"
-cp "$KIT/claude/commands/docs.md"    "$DESTINO/.claude/commands/docs.md"
+traer() {
+  if [ -f "$KIT/$1" ]; then cp "$KIT/$1" "$2"
+  else echo "    descargando $1"; curl -fsSL "$BASE_URL/$1" -o "$2" || { echo "    ERROR bajando $1" >&2; exit 1; }
+  fi
+}
+traer "plantillas/.graphifyignore" "$DESTINO/.graphifyignore"
+traer "plantillas/.mcp.json"       "$DESTINO/.mcp.json"
+traer "claude/commands/docs.md"    "$DESTINO/.claude/commands/docs.md"
 
 echo "==> Quitando la ruta absoluta de los hooks (leccion 6)"
 python3 - "$DESTINO/.claude/settings.json" <<'PY'
@@ -75,6 +87,6 @@ if [ "$basura" != "0" ]; then
   exit 1
 fi
 echo "    nodos basura: 0  OK"
-graphify hook status
+[ -d "$DESTINO/.git" ] && graphify hook status
 echo
 echo "Listo. Pega la seccion de $KIT/plantillas/CLAUDE.md en el CLAUDE.md del proyecto."

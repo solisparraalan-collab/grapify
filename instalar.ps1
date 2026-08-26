@@ -18,17 +18,34 @@ Si sigue sin reconocerse, anade la carpeta Scripts de Python al PATH
   exit 1
 }
 
-Write-Host "==> Instalando skill y hooks de Claude en $Destino"
+Write-Host "==> Instalando skill de Claude en $Destino"
 Push-Location $Destino
 graphify install --project | Out-Null
-graphify hook install       | Out-Null
+if (Test-Path "$Destino\.git") {
+  graphify hook install | Out-Null
+  Write-Host "    hooks de git instalados"
+} else {
+  Write-Host "    AVISO: no es un repositorio git, se omiten los hooks post-commit." -ForegroundColor Yellow
+  Write-Host "    El grafo NO se reconstruira solo. Para activarlo: git init; graphify hook install" -ForegroundColor Yellow
+}
 Pop-Location
 
 Write-Host "==> Copiando plantillas"
-Copy-Item "$Kit\plantillas\.graphifyignore" "$Destino\.graphifyignore" -Force
-Copy-Item "$Kit\plantillas\.mcp.json"       "$Destino\.mcp.json"       -Force
+$BaseUrl = "https://raw.githubusercontent.com/solisparraalan-collab/grapify/main"
 New-Item -ItemType Directory -Force -Path "$Destino\.claude\commands" | Out-Null
-Copy-Item "$Kit\claude\commands\docs.md"    "$Destino\.claude\commands\docs.md" -Force
+
+# Si el script se descargo suelto, no hay plantillas al lado: se bajan.
+function Traer($relativo, $destinoArchivo) {
+  $local = Join-Path $Kit ($relativo -replace '/','\')
+  if (Test-Path $local) { Copy-Item $local $destinoArchivo -Force }
+  else {
+    Write-Host "    descargando $relativo"
+    Invoke-RestMethod "$BaseUrl/$relativo" -OutFile $destinoArchivo
+  }
+}
+Traer "plantillas/.graphifyignore" "$Destino\.graphifyignore"
+Traer "plantillas/.mcp.json"       "$Destino\.mcp.json"
+Traer "claude/commands/docs.md"    "$Destino\.claude\commands\docs.md"
 
 Write-Host "==> Quitando la ruta absoluta de los hooks (leccion 6)"
 $ajustes = "$Destino\.claude\settings.json"
@@ -74,7 +91,7 @@ if ($basura -ne "0") {
   Pop-Location; exit 1
 }
 Write-Host "    nodos basura: 0  OK"
-graphify hook status
+if (Test-Path "$Destino\.git") { graphify hook status }
 Pop-Location
 
 Write-Host ""
