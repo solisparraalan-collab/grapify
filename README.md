@@ -74,6 +74,18 @@ Todo está en **[LECCIONES.md](LECCIONES.md)** con síntoma, causa y arreglo.
 | `claude/commands/docs.md` | Comando `/docs`: reindexa, verifica omisiones y regenera la wiki |
 | `plantillas/` | `.graphifyignore`, `.mcp.json`, `settings.json` y la sección de `CLAUDE.md` |
 
+## Utilidades
+
+`utilidades/respaldar-proyectos.ps1` — escanea proyectos locales en busca de
+credenciales y, si están limpios, los sube a repos privados de GitHub. No es parte
+de graphify; vive aquí porque este es el repositorio de herramientas.
+
+```powershell
+irm https://raw.githubusercontent.com/solisparraalan-collab/grapify/main/utilidades/respaldar-proyectos.ps1 -OutFile respaldar-proyectos.ps1
+powershell -ExecutionPolicy Bypass -File .\respaldar-proyectos.ps1          # escanear
+powershell -ExecutionPolicy Bypass -File .\respaldar-proyectos.ps1 -Subir   # crear repos privados y subir
+```
+
 ## Uso del instalador
 
 ```bash
